@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
  * quem não vai relatar.
  *
  * Contraste é aritmética, e aritmética não precisa de olho humano para ser
- * conferida. Este arquivo lê os tokens do `globals.css` DE VERDADE — não uma
+ * conferida. Este arquivo lê os tokens do `tokens.css` DE VERDADE — não uma
  * cópia deles — e reprova o build quando um par cai abaixo do que a WCAG pede.
  * Se alguém trocar uma cor sem fazer a conta, é aqui que descobre.
  *
@@ -28,7 +28,7 @@ import { readFileSync } from "node:fs";
  * o teste lia a explicação em vez do código e aprovava um valor que não está
  * em lugar nenhum do tema.
  */
-const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8").replace(
+const css = readFileSync(new URL("../src/app/tokens.css", import.meta.url), "utf8").replace(
   /\/\*[\s\S]*?\*\//g,
   "",
 );
@@ -44,7 +44,7 @@ function token(nome: string, escopo: string): string {
   const daqui = escopo.match(new RegExp(`--${nome}:\\s*([^;]+);`));
   const doTema = css.match(new RegExp(`--${nome}:\\s*([^;]+);`));
   const achado = daqui ?? doTema;
-  if (!achado) throw new Error(`token --${nome} não existe em globals.css`);
+  if (!achado) throw new Error(`token --${nome} não existe em tokens.css`);
   const valor = achado[1].trim();
   const referencia = valor.match(/^var\(--([\w-]+)\)$/);
   return referencia ? token(referencia[1], escopo) : valor;
@@ -108,6 +108,6 @@ exige("texto principal no cartão escuro", token("ink", escuro), token("surface"
 console.log(
   falhas === 0
     ? "\n✓ todos os pares passam no AA\n"
-    : `\n✗ ${falhas} par(es) abaixo do mínimo — ver o comentário no topo de globals.css\n`,
+    : `\n✗ ${falhas} par(es) abaixo do mínimo — ver o comentário no topo de tokens.css\n`,
 );
 process.exit(falhas === 0 ? 0 : 1);

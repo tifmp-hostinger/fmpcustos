@@ -171,8 +171,11 @@ Amabile — traduzidas para esta aplicação, não citadas.
    na tabela de cores deste documento. Cor decorativa não existe.
 5. **Estado nunca só por cor.** Toda situação carrega palavra ou forma além da
    cor.
-6. **O vermelho é da marca, não do erro.** O vermelho FMP marca identidade e
-   ênfase. Erro tem a sua própria cor de estado.
+6. **O vermelho carrega marca e perigo ao mesmo tempo — então nunca sozinho.**
+   O vermelho FMP é a identidade *e* a cor de erro. Como o matiz não distingue
+   os dois, a distinção vem sempre de ícone e palavra. Por isso `--erro` é um
+   token separado de `--accent`, ainda que hoje resolvam para a mesma cor: no
+   dia em que precisarem divergir, divergem num lugar só.
 
 ### Resposta e progresso
 

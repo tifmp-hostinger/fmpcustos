@@ -1,0 +1,311 @@
+/* ============================================================
+   TOKENS — O ARQUIVO ÚNICO
+   ============================================================
+
+   Toda cor, tamanho, raio, sombra, espaço e duração da plataforma nasce aqui.
+   Nenhum outro arquivo inventa valor: eles pedem token.
+
+   Quatro camadas, nesta ordem, e a ordem é o que torna o arquivo legível:
+
+     1. `@theme`      — o que o Tailwind precisa para gerar classes.
+     2. `:root` marca — cópia literal de `design-system/colors_and_type.css`.
+     3. `:root` papel — o que a plataforma pergunta ao tema (`--ground`, `--ink`).
+     4. tema escuro   — os mesmos nomes da camada 3, outros valores.
+
+   A camada 2 é cópia porque a fonte da verdade é a FMP, não esta pasta: um
+   diff entre os dois arquivos tem que ser legível a olho nu. A camada 3 existe
+   para que trocar o tema inteiro seja trocar valores num lugar só.
+   ============================================================ */
+
+@theme {
+  /* ---- Paleta da marca (Pantone) ----
+     Repetida em hexadecimal literal, e não como `var()`, porque é daqui que o
+     Tailwind gera as classes (`bg-fmp-red`, `text-fmp-sand`). */
+  --color-fmp-red: #ee2a42;
+  --color-fmp-black: #191818;
+  --color-fmp-sand: #bfbaa4;
+  --color-fmp-cream: #efeeea;
+
+  --font-sans: var(--fonte-sans), "Outfit", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--fonte-serif), "Noto Serif", Georgia, "Times New Roman", serif;
+
+  /* ---- Escala tipográfica do sistema, sem alteração ---- */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.5rem; /* 24px */
+  --text-2xl: 2rem; /* 32px */
+  --text-3xl: 2.75rem; /* 44px */
+  --text-4xl: 3.75rem; /* 60px */
+  --text-5xl: 5rem; /* 80px */
+
+  /* ---- Extensão densa — ACRÉSCIMO desta plataforma ----
+     A escala acima foi desenhada para uma página institucional, onde o corpo é
+     16px e o degrau abaixo dele é 14. Uma linha de tabela não é um parágrafo:
+     esta tela mostra quinhentos custos com sete colunas, e 16px de corpo
+     transformaria a lista em três telas de rolagem por vinte itens.
+
+     Então acrescenta-se abaixo do `--text-sm`, sem mexer em nenhum degrau
+     existente, e nomeando por PAPEL — não por tamanho. */
+  --text-micro: 0.6875rem; /* 11px — sigla, contador, rótulo de eixo */
+  --text-micro--line-height: 1.35;
+  --text-meta: 0.75rem; /* 12px — legenda, apoio, segunda linha (= --text-xs) */
+  --text-meta--line-height: 1.45;
+  --text-dado: 0.8125rem; /* 13px — a célula da tabela; o corpo desta plataforma */
+  --text-dado--line-height: 1.5;
+
+  /* ---- Raios: a linguagem de "superelipse suave" ----
+     Sob nome próprio (`rounded-fmp-md`) em vez de sobrescrever `rounded-lg`.
+     A escala do sistema vai de 8 a 44px; a do Tailwind, de 4 a 12. Trocar uma
+     pela outra arredondaria todo campo de formulário em 28px. */
+  --radius-fmp-sm: 8px;
+  --radius-fmp-md: 16px;
+  --radius-fmp-lg: 28px;
+  --radius-fmp-xl: 44px;
+
+  /* ---- Elevação: sombra morna, nunca cinza neutro ---- */
+  --shadow-fmp-sm: 0 1px 2px rgba(25, 24, 24, 0.06), 0 1px 3px rgba(25, 24, 24, 0.05);
+  --shadow-fmp-md: 0 4px 12px rgba(25, 24, 24, 0.08), 0 2px 4px rgba(25, 24, 24, 0.05);
+  --shadow-fmp-lg: 0 18px 40px rgba(25, 24, 24, 0.12), 0 6px 14px rgba(25, 24, 24, 0.07);
+
+  --ease-fmp: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-fmp-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   2 · CÓPIA LITERAL DO `:root` DE design-system/colors_and_type.css
+   ============================================================ */
+:root {
+  /* ---- Brand core palette (Pantone-mapped, from Paleta Cromática) ---- */
+  --fmp-red: #ee2a42; /* Pantone Red 032 C · RGB 238,42,66 · primary brand */
+  --fmp-black: #191818; /* Pantone Neutral Black C · RGB 25,24,24 · near-black */
+  --fmp-sand: #bfbaa4; /* Pantone 4745 C · RGB 191,186,164 · warm neutral / "gold" */
+  --fmp-cream: #efeeea; /* Pantone Cool Gray 1 C · RGB 239,238,234 · light ground */
+
+  /* ---- Extended neutrals (derived, oklch-harmonised with the four cores) ---- */
+  --fmp-white: #ffffff;
+  --fmp-paper: #f6f5f1; /* a touch lighter than cream, for nested cards on cream */
+  --fmp-ink-2: #3a3838; /* secondary text on light */
+  --fmp-ink-3: #6e6b66; /* muted text / captions on light */
+  --fmp-line: #dedcd4; /* hairline borders on cream */
+  --fmp-line-2: #cfccbf; /* stronger hairline / sand-tinted */
+
+  /* ---- Red — ONE brand red (#EE2A42). The values below are NOT additional
+     brand colors: they are interaction-state derivations (hover/press darken)
+     and tint washes for UI surfaces only. Never present them as palette reds. */
+  --fmp-red-700: #b81e32; /* pressed state only (darkened red) */
+  --fmp-red-600: #d32238; /* hover state only (darkened red) */
+  --fmp-red-300: #f5818f; /* soft tint — UI fills only */
+  --fmp-red-100: #fbd7dc; /* wash — selected rows / tint backgrounds */
+  --fmp-red-tint: rgba(238, 42, 66, 0.08); /* faint red wash */
+
+  /* ---- Dark surfaces (the "Especializações" prestige treatment) ---- */
+  --fmp-pure-black: #000000;
+  --fmp-dark: #000000;
+  --fmp-dark-2: #191818;
+  --fmp-dark-3: #2a2728;
+  --fmp-dark-line: rgba(191, 186, 164, 0.28);
+  --fmp-on-dark: #efeeea;
+  --fmp-on-dark-2: #bfbaa4;
+
+  /* ---- Radii / spacing / motion (o resto do sistema) ---- */
+  --radius-fmp-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+}
+
+/* ============================================================
+   3 · CAMADA SEMÂNTICA — o que a plataforma pergunta ao tema
+   ============================================================
+
+   Os nomes curtos (`--ground`, `--ink`, `--rule`, `--accent`) já eram os da
+   plataforma antes do sistema chegar; o que mudou foi o valor por trás deles.
+   Mantê-los é o que permitiu trocar o desenho inteiro sem tocar em 383 lugares
+   de uma vez, e é por eles que o modo escuro vira.
+   ============================================================ */
+:root {
+  --ground: var(--fmp-cream);
+  --surface: var(--fmp-white);
+  --surface-2: var(--fmp-paper);
+  --ink: var(--fmp-black);
+  --ink-2: var(--fmp-ink-2);
+  --ink-3: var(--fmp-ink-3);
+  --rule: var(--fmp-line);
+  --rule-2: var(--fmp-line-2);
+
+  /*
+   * O MATIZ E O CROMA DA MARCA, SEPARADOS DA LUMINOSIDADE.
+   *
+   * `#EE2A42` é `oklch(62.7% 0.237 20.5)`. Separar os três eixos é o que
+   * permite derivar hover, pressionado e lavagem sem escolher hexadecimal a
+   * olho — e é o que tornaria uma troca de cor de destaque uma mudança de dois
+   * números.
+   *
+   * Os tokens `--accent*` abaixo NÃO usam esta derivação: continuam apontando
+   * para os hexadecimais da paleta, porque aqueles valores são Pantone e a
+   * marca manda. O eixo existe para as cores de ESTADO, que são acréscimo
+   * desta plataforma e não têm Pantone a respeitar, e para o dia em que a
+   * marca autorizar uma segunda cor de destaque.
+   */
+  --marca-h: 20.5;
+  --marca-c: 0.237;
+
+  /* O vermelho da marca é UM. Os estados de interação vêm do sistema. */
+  --accent: var(--fmp-red);
+  /*
+   * O VERMELHO DE PREENCHER E O DE ESCREVER SÃO O MESMO — MAS NÃO NA MESMA
+   * MEDIDA.
+   *
+   * `#EE2A42` sobre o creme dá 3,59:1. Como PREENCHIMENTO isso passa: a WCAG
+   * pede 3:1 para componente de interface, e um botão vermelho cheio é um
+   * componente. Como TEXTO PEQUENO reprova — o AA pede 4,5:1, e esta plataforma
+   * escreve em vermelho a sobrancelha de 11px, a mensagem de erro, o "sem
+   * cotação" e o rótulo da pílula ligada.
+   *
+   * A saída não é abandonar o vermelho da marca: é usar, onde o texto é
+   * pequeno, o escurecido que o PRÓPRIO sistema já define para estado
+   * pressionado (`--fmp-red-700`, 5,53:1). Não é cor nova — é derivação
+   * autorizada, do mesmo matiz, e o olho lê como o mesmo vermelho.
+   *
+   * No escuro o problema não existe: `#EE2A42` sobre `#0d0b0c` dá 4,71:1. Lá o
+   * token volta a ser o vermelho da marca, sem derivação nenhuma.
+   */
+  --accent-texto: var(--fmp-red-700);
+  --accent-hover: var(--fmp-red-600);
+  --accent-press: var(--fmp-red-700);
+  --accent-wash: var(--fmp-red-tint);
+  --accent-ink: var(--fmp-white);
+
+  /* ----------------------------------------------------------
+     CORES DE ESTADO — cada uma com significado fixo e escrito
+     ----------------------------------------------------------
+
+     Eram classes cruas do Tailwind espalhadas por catorze lugares
+     (`text-emerald-700 dark:text-emerald-400`, `border-amber-300/70`), com o
+     tema escuro repetido à mão em cada ponto de uso. Viram token por três
+     motivos: o escuro passa a ser decidido aqui, o significado passa a estar
+     escrito, e trocar a cor de "atenção" deixa de ser uma busca-e-substitui.
+
+     Os valores são os mesmos que a tela mostra hoje — são as próprias
+     definições em oklch do Tailwind 4, copiadas para que a renderização não
+     mude um pixel nesta fase.
+
+     Três variações por estado, e sempre as mesmas três:
+       `-texto`  escrever sobre o fundo da página  (≥ 4,5:1)
+       `-suave`  preenchimento de faixa e pílula
+       `-linha`  contorno
+
+     SIGNIFICADO (não usar fora disto):
+       ok       deu certo · está completo · confere
+       atencao  olhe para isto antes que vire problema
+       erro     não deu certo · a ação não aconteceu
+       info     contexto neutro · nada a fazer
+     ---------------------------------------------------------- */
+  --ok-texto: oklch(50.8% 0.118 165.612);
+  --ok-suave: color-mix(in oklch, oklch(59.6% 0.145 163.225) 8%, transparent);
+  --ok-linha: color-mix(in oklch, oklch(59.6% 0.145 163.225) 30%, transparent);
+  --ok-cheio: oklch(50.8% 0.118 165.612);
+
+  --atencao-texto: oklch(55.5% 0.163 48.998);
+  --atencao-suave: oklch(98.7% 0.022 95.277);
+  --atencao-linha: color-mix(in oklch, oklch(87.9% 0.169 91.605) 70%, transparent);
+  --atencao-destaque: color-mix(in srgb, #f59e0b 18%, transparent);
+
+  /* Erro aponta para o vermelho da marca, e é um token separado de propósito:
+     o dia em que marca e perigo precisarem divergir, divergem aqui. */
+  --erro-texto: var(--accent-texto);
+  --erro-suave: color-mix(in srgb, var(--accent) 8%, transparent);
+  --erro-linha: color-mix(in srgb, var(--accent) 35%, transparent);
+
+  --info-texto: var(--ink-3);
+  --info-suave: var(--surface);
+  --info-linha: var(--rule);
+}
+
+/* ============================================================
+   4 · MODO ESCURO = O TRATAMENTO "PRESTÍGIO" DO SISTEMA
+   ============================================================
+
+   O sistema da FMP já tem um escuro oficial: o fundo das Especializações. É
+   ele que entra.
+
+   O vermelho NÃO é clareado. Sobre `#0d0b0c` ele fecha 4,71:1 — passa em AA
+   para texto normal — e clarear a única cor da marca para resolver um
+   contraste que já passa seria trocar a identidade por nada. O que muda é a
+   regra de uso: no escuro, texto pequeno de apoio é areia
+   (`--fmp-on-dark-2`), nunca vermelho.
+
+   REGRA DE ELEVAÇÃO NO ESCURO: o que está por cima é mais claro que o que
+   está embaixo. `--ground` (#0d0b0c) < `--surface` (#191818) < `--surface-2`
+   (#2a2728). No claro a ordem se inverte, e é por isso que os dois temas
+   precisam dos mesmos nomes e não das mesmas regras.
+
+   As duas condições abaixo dizem a mesma coisa por dois caminhos:
+     · segue o sistema operacional, a menos que a pessoa tenha pedido claro;
+     · a pessoa pediu escuro explicitamente.
+   O seletor que escreve `data-theme` está em `src/components/tema.tsx` e
+   AINDA NÃO ESTÁ MONTADO: entra quando todas as telas estiverem conferidas no
+   escuro. Até lá vale só o automático, que é o comportamento que a plataforma
+   já tinha.
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d0b0c;
+    --surface: var(--fmp-dark-2);
+    --surface-2: var(--fmp-dark-3);
+    --ink: var(--fmp-on-dark);
+    --ink-2: #cbc7bc;
+    --ink-3: var(--fmp-on-dark-2);
+    --rule: var(--fmp-dark-line);
+    --rule-2: rgba(191, 186, 164, 0.42);
+    /* Sobre `#0d0b0c` o vermelho da marca dá 4,71:1 e passa em AA: no escuro
+       não há o que derivar, e o texto volta a ser o vermelho de verdade. */
+    --accent-texto: var(--fmp-red);
+    --accent-wash: rgba(238, 42, 66, 0.14);
+
+    /* Estados no escuro: o tom claro da família, porque o escuro de cada um
+       desapareceria sobre `#0d0b0c`. Os valores são os que a tela já mostrava
+       pelos `dark:` espalhados. */
+    --ok-texto: oklch(76.5% 0.177 163.223);
+    --ok-suave: color-mix(in oklch, oklch(69.6% 0.17 162.48) 12%, transparent);
+    --ok-linha: color-mix(in oklch, oklch(69.6% 0.17 162.48) 34%, transparent);
+    --ok-cheio: oklch(59.6% 0.145 163.225);
+
+    --atencao-texto: oklch(82.8% 0.189 84.429);
+    --atencao-suave: color-mix(in oklch, oklch(76.9% 0.188 70.08) 12%, transparent);
+    --atencao-linha: color-mix(in oklch, oklch(76.9% 0.188 70.08) 38%, transparent);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground: #0d0b0c;
+  --surface: var(--fmp-dark-2);
+  --surface-2: var(--fmp-dark-3);
+  --ink: var(--fmp-on-dark);
+  --ink-2: #cbc7bc;
+  --ink-3: var(--fmp-on-dark-2);
+  --rule: var(--fmp-dark-line);
+  --rule-2: rgba(191, 186, 164, 0.42);
+  --accent-texto: var(--fmp-red);
+  --accent-wash: rgba(238, 42, 66, 0.14);
+
+  --ok-texto: oklch(76.5% 0.177 163.223);
+  --ok-suave: color-mix(in oklch, oklch(69.6% 0.17 162.48) 12%, transparent);
+  --ok-linha: color-mix(in oklch, oklch(69.6% 0.17 162.48) 34%, transparent);
+  --ok-cheio: oklch(59.6% 0.145 163.225);
+
+  --atencao-texto: oklch(82.8% 0.189 84.429);
+  --atencao-suave: color-mix(in oklch, oklch(76.9% 0.188 70.08) 12%, transparent);
+  --atencao-linha: color-mix(in oklch, oklch(76.9% 0.188 70.08) 38%, transparent);
+}

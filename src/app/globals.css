@@ -1,229 +1,56 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 /* ============================================================
    O DESENHO DA PLATAFORMA VEM DO SISTEMA DE DESIGN DA FMP
    ============================================================
 
-   A fonte é `design-system/colors_and_type.css`. O bloco `:root` abaixo é uma
-   CÓPIA LITERAL do bloco de lá — mesmos nomes, mesmos valores, mesma ordem —
-   para que um diff entre os dois arquivos seja legível a olho nu. Quando a
-   paleta mudar no sistema, ela muda aqui pelo mesmo diff.
+   Todo token mora em `tokens.css` — cor, tipo, raio, sombra, espaço, duração.
+   Este arquivo não inventa valor nenhum: só aplica.
 
-   O que esta camada acrescenta, e por quê, está declarado como acréscimo em
-   cada lugar. Nada é inventado em silêncio.
+   O que fica aqui, e por quê:
+
+     `@layer base`        o estilo do documento e do foco. Camada base do
+                          Tailwind, com `:where()`, para que qualquer classe de
+                          componente vença sem disputa de especificidade.
+     `@layer components`  as classes que dão voz à marca — o número em serifa,
+                          a sobrancelha, o título.
+     `@keyframes`         movimento, sempre sob `motion-safe:` no ponto de uso.
+     fora de camada       duas regras que PRECISAM vencer utilitário do
+                          Tailwind. Cada uma explica por quê no lugar.
    ============================================================ */
 
-@theme {
-  /* ---- Paleta da marca (Pantone) ----
-     Repetida aqui em hexadecimal literal, e não como `var()`, porque é daqui
-     que o Tailwind gera as classes (`bg-fmp-red`, `text-fmp-sand`). */
-  --color-fmp-red: #ee2a42;
-  --color-fmp-black: #191818;
-  --color-fmp-sand: #bfbaa4;
-  --color-fmp-cream: #efeeea;
-
-  --font-sans: var(--fonte-sans), "Outfit", system-ui, -apple-system, sans-serif;
-  --font-serif: var(--fonte-serif), "Noto Serif", Georgia, "Times New Roman", serif;
-
-  /* ---- Escala tipográfica do sistema, sem alteração ---- */
-  --text-xs: 0.75rem; /* 12px */
-  --text-sm: 0.875rem; /* 14px */
-  --text-base: 1rem; /* 16px */
-  --text-lg: 1.125rem; /* 18px */
-  --text-xl: 1.5rem; /* 24px */
-  --text-2xl: 2rem; /* 32px */
-  --text-3xl: 2.75rem; /* 44px */
-  --text-4xl: 3.75rem; /* 60px */
-  --text-5xl: 5rem; /* 80px */
-
-  /* ---- Extensão densa — ACRÉSCIMO desta plataforma ----
-     A escala acima foi desenhada para uma página institucional, onde o corpo é
-     16px e o degrau abaixo dele é 14. Uma linha de tabela não é um parágrafo:
-     esta tela mostra quinhentos custos com sete colunas, e 16px de corpo
-     transformaria a lista em três telas de rolagem por vinte itens.
-
-     Então acrescenta-se abaixo do `--text-sm`, sem mexer em nenhum degrau
-     existente, e nomeando por PAPEL — não por tamanho. Era essa a doença que
-     estes três degraus curam: a tela tinha 383 tamanhos escolhidos à mão em 16
-     valores distintos, `text-[12.5px]` ao lado de `text-[13px]` sem que
-     ninguém soubesse dizer o que diferenciava os dois. */
-  --text-micro: 0.6875rem; /* 11px — sigla, contador, rótulo de eixo */
-  --text-micro--line-height: 1.35;
-  --text-meta: 0.75rem; /* 12px — legenda, apoio, segunda linha (= --text-xs) */
-  --text-meta--line-height: 1.45;
-  --text-dado: 0.8125rem; /* 13px — a célula da tabela; o corpo desta plataforma */
-  --text-dado--line-height: 1.5;
-
-  /* ---- Raios: a linguagem de "superelipse suave" ----
-     Sob nome próprio (`rounded-fmp-md`) em vez de sobrescrever `rounded-lg`.
-     A escala do sistema vai de 8 a 44px; a do Tailwind, de 4 a 12. Trocar uma
-     pela outra arredondaria todo campo de formulário em 28px. */
-  --radius-fmp-sm: 8px;
-  --radius-fmp-md: 16px;
-  --radius-fmp-lg: 28px;
-  --radius-fmp-xl: 44px;
-
-  /* ---- Elevação: sombra morna, nunca cinza neutro ---- */
-  --shadow-fmp-sm: 0 1px 2px rgba(25, 24, 24, 0.06), 0 1px 3px rgba(25, 24, 24, 0.05);
-  --shadow-fmp-md: 0 4px 12px rgba(25, 24, 24, 0.08), 0 2px 4px rgba(25, 24, 24, 0.05);
-  --shadow-fmp-lg: 0 18px 40px rgba(25, 24, 24, 0.12), 0 6px 14px rgba(25, 24, 24, 0.07);
-
-  --ease-fmp: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-fmp-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ============================================================
-   CÓPIA LITERAL DO `:root` DE design-system/colors_and_type.css
-   ============================================================ */
-:root {
-  /* ---- Brand core palette (Pantone-mapped, from Paleta Cromática) ---- */
-  --fmp-red: #ee2a42; /* Pantone Red 032 C · RGB 238,42,66 · primary brand */
-  --fmp-black: #191818; /* Pantone Neutral Black C · RGB 25,24,24 · near-black */
-  --fmp-sand: #bfbaa4; /* Pantone 4745 C · RGB 191,186,164 · warm neutral / "gold" */
-  --fmp-cream: #efeeea; /* Pantone Cool Gray 1 C · RGB 239,238,234 · light ground */
-
-  /* ---- Extended neutrals (derived, oklch-harmonised with the four cores) ---- */
-  --fmp-white: #ffffff;
-  --fmp-paper: #f6f5f1; /* a touch lighter than cream, for nested cards on cream */
-  --fmp-ink-2: #3a3838; /* secondary text on light */
-  --fmp-ink-3: #6e6b66; /* muted text / captions on light */
-  --fmp-line: #dedcd4; /* hairline borders on cream */
-  --fmp-line-2: #cfccbf; /* stronger hairline / sand-tinted */
-
-  /* ---- Red — ONE brand red (#EE2A42). The values below are NOT additional
-     brand colors: they are interaction-state derivations (hover/press darken)
-     and tint washes for UI surfaces only. Never present them as palette reds. */
-  --fmp-red-700: #b81e32; /* pressed state only (darkened red) */
-  --fmp-red-600: #d32238; /* hover state only (darkened red) */
-  --fmp-red-300: #f5818f; /* soft tint — UI fills only */
-  --fmp-red-100: #fbd7dc; /* wash — selected rows / tint backgrounds */
-  --fmp-red-tint: rgba(238, 42, 66, 0.08); /* faint red wash */
-
-  /* ---- Dark surfaces (the "Especializações" prestige treatment) ---- */
-  --fmp-pure-black: #000000;
-  --fmp-dark: #000000;
-  --fmp-dark-2: #191818;
-  --fmp-dark-3: #2a2728;
-  --fmp-dark-line: rgba(191, 186, 164, 0.28);
-  --fmp-on-dark: #efeeea;
-  --fmp-on-dark-2: #bfbaa4;
-
-  /* ---- Radii / spacing / motion (o resto do sistema) ---- */
-  --radius-fmp-pill: 999px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-  --dur-fast: 140ms;
-  --dur: 240ms;
-  --dur-slow: 420ms;
-}
-
-/* ============================================================
-   CAMADA SEMÂNTICA — o que a plataforma pergunta ao tema
-   ============================================================
-
-   Os nomes curtos (`--ground`, `--ink`, `--rule`, `--accent`) já eram os da
-   plataforma antes do sistema chegar; o que mudou foi o valor por trás deles.
-   Mantê-los é o que permitiu trocar o desenho inteiro sem tocar em 383 lugares
-   de uma vez, e é por eles que o modo escuro vira.
-   ============================================================ */
-:root {
-  --ground: var(--fmp-cream);
-  --surface: var(--fmp-white);
-  --surface-2: var(--fmp-paper);
-  --ink: var(--fmp-black);
-  --ink-2: var(--fmp-ink-2);
-  --ink-3: var(--fmp-ink-3);
-  --rule: var(--fmp-line);
-  --rule-2: var(--fmp-line-2);
-
-  /* O vermelho da marca é UM. O que antes era `--accent: #c81e33` — um vermelho
-     escurecido à mão que não existe na paleta — passa a ser o vermelho oficial,
-     com os estados de interação vindo do sistema em vez do olho. */
-  --accent: var(--fmp-red);
+@layer base {
   /*
-   * O VERMELHO DE PREENCHER E O DE ESCREVER SÃO O MESMO — MAS NÃO NA MESMA
-   * MEDIDA.
-   *
-   * `#EE2A42` sobre o creme dá 3,59:1. Como PREENCHIMENTO isso passa: a WCAG
-   * pede 3:1 para componente de interface, e um botão vermelho cheio é um
-   * componente. Como TEXTO PEQUENO reprova — o AA pede 4,5:1, e esta plataforma
-   * escreve em vermelho a sobrancelha de 11px, a mensagem de erro, o "sem
-   * cotação" e o rótulo da pílula ligada.
-   *
-   * Foi uma regressão introduzida aqui mesmo: o `--accent` anterior era
-   * `#c81e33`, um vermelho escurecido à mão que não existe na paleta mas dava
-   * 4,90:1. Trocá-lo pelo vermelho oficial acertou a marca e derrubou a
-   * legibilidade, e o número não foi conferido antes da troca.
-   *
-   * A saída não é abandonar o vermelho da marca: é usar, onde o texto é
-   * pequeno, o escurecido que o PRÓPRIO sistema já define para estado
-   * pressionado (`--fmp-red-700`, 5,53:1). Não é cor nova — é derivação
-   * autorizada, do mesmo matiz, e o olho lê como o mesmo vermelho.
-   *
-   * No escuro o problema não existe: `#EE2A42` sobre `#0d0b0c` dá 4,71:1. Lá o
-   * token volta a ser o vermelho da marca, sem derivação nenhuma.
-   *
-   * Número grande continua em `--accent`: a partir de 24px a WCAG pede 3:1, e o
-   * total em serifa itálica vermelha é o gesto da marca. Escurecê-lo seria
-   * pagar legibilidade que não estava faltando.
+   * `:where()` zera a especificidade: `body` passaria a (0,0,1) e disputaria
+   * com classe de componente. Dentro de `:where()` vale (0,0,0), e qualquer
+   * classe vence sem `!important` e sem seletor mais longo.
    */
-  --accent-texto: var(--fmp-red-700);
-  --accent-hover: var(--fmp-red-600);
-  --accent-press: var(--fmp-red-700);
-  --accent-wash: var(--fmp-red-tint);
-  --accent-ink: var(--fmp-white);
-}
+  :where(body) {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-dado);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-/* ============================================================
-   MODO ESCURO = O TRATAMENTO "PRESTÍGIO" DO SISTEMA
-   ============================================================
+  /* Foco visível forte: a lista inteira é navegável por teclado. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 
-   O escuro anterior era inventado (#141313, e um vermelho clareado para
-   #ff5468 que não é cor da marca). O sistema já tem um escuro oficial: o fundo
-   das Especializações. É ele que entra.
-
-   O vermelho NÃO é clareado. Sobre #0d0b0c ele fecha 4,6:1 — passa em AA para
-   texto normal — e clarear a única cor da marca para resolver um contraste que
-   já passa seria trocar a identidade por nada. O que muda é a regra de uso: no
-   escuro, texto pequeno de apoio é areia (`--fmp-on-dark-2`), nunca vermelho.
-   É a mesma regra do kit, onde o vermelho sobre escuro só aparece em manchete
-   e em número grande.
-   ============================================================ */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #0d0b0c;
-    --surface: var(--fmp-dark-2);
-    --surface-2: var(--fmp-dark-3);
-    --ink: var(--fmp-on-dark);
-    --ink-2: #cbc7bc;
-    --ink-3: var(--fmp-on-dark-2);
-    --rule: var(--fmp-dark-line);
-    --rule-2: rgba(191, 186, 164, 0.42);
-    /* Sobre `#0d0b0c` o vermelho da marca dá 4,71:1 e passa em AA: no escuro
-       não há o que derivar, e o texto volta a ser o vermelho de verdade. */
-    --accent-texto: var(--fmp-red);
-    --accent-wash: rgba(238, 42, 66, 0.14);
+  /* Campos já anunciam o foco trocando a cor da borda; somar o contorno a isso
+     desenha dois anéis em volta do mesmo campo e deixa o formulário barulhento. */
+  :where(input, textarea, select):focus-visible {
+    outline: none;
   }
 }
 
-body {
-  background: var(--ground);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: var(--text-dado);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
 /* ============================================================
-   A VOZ DA MARCA — as três classes que fazem a plataforma parecer FMP
+   A VOZ DA MARCA — as classes que fazem a plataforma parecer FMP
    ============================================================ */
 
 /*
@@ -279,10 +106,7 @@ body {
    * O RÓTULO DE SEÇÃO.
    *
    * Irmão neutro da sobrancelha, para os títulos estruturais DENTRO do
-   * conteúdo: "Quanto custa", "Custo por setor", "Quem mantém". Existiam nove
-   * combinações escritas à mão para o mesmo papel — quatro entrelinhas (0,08 /
-   * 0,11 / 0,14 / 0,16em), três tamanhos e duas cores — e nenhuma delas dizia
-   * por que era diferente da anterior.
+   * conteúdo: "Quanto custa", "Custo por setor", "Quem mantém".
    *
    * Não é vermelho, e isso é a decisão. O sistema usa vermelho na sobrancelha
    * que anuncia UM assunto acima de um título; um formulário com seis seções
@@ -373,9 +197,10 @@ body {
 /*
  * Movimento.
  *
- * Duas animações, ambas curtas e ambas com significado: a faixa de aviso
- * entrando e a linha que acabou de mudar piscando em âmbar. Nada decorativo —
- * animação sem informação só atrasa quem já sabe o que quer fazer.
+ * Curto e com significado: a faixa de aviso entrando, a linha que acabou de
+ * mudar piscando em âmbar, o esqueleto de carregamento respirando. Nada
+ * decorativo — animação sem informação só atrasa quem já sabe o que quer
+ * fazer.
  *
  * Tudo aqui está sob `motion-safe:` no ponto de uso, então quem pediu redução
  * de movimento no sistema operacional recebe a mesma informação, parada.
@@ -391,10 +216,28 @@ body {
 @keyframes destacar {
   0%,
   40% {
-    background-color: color-mix(in srgb, #f59e0b 18%, transparent);
+    background-color: var(--atencao-destaque);
   }
   100% {
     background-color: transparent;
+  }
+}
+
+/*
+ * O ESQUELETO DE CARREGAMENTO.
+ *
+ * Pulso de opacidade, não de cor: cor que pisca compete com o vermelho da
+ * marca e com as cores de estado, e um esqueleto não está dizendo nada além
+ * de "ainda estou buscando". Dois segundos de ciclo, lento o bastante para
+ * não parecer defeito.
+ */
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
   }
 }
 
@@ -443,19 +286,4 @@ body {
   select {
     font-size: 1rem;
   }
-}
-
-/* Foco visível forte: a lista inteira é navegável por teclado. */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* Campos já anunciam o foco trocando a cor da borda; somar o contorno a isso
-   desenha dois anéis em volta do mesmo campo e deixa o formulário barulhento. */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: none;
 }
