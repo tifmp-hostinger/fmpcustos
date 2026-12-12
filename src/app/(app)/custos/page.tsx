@@ -772,7 +772,7 @@ function Vazio({
   if (filtros.busca) {
     return (
       <Caixa>
-        <p className="font-medium">Nada encontrado para “{filtros.busca}”.</p>
+        <p className="titulo-pagina text-lg sm:text-xl">Nada encontrado para “{filtros.busca}”.</p>
         <p className="mt-1.5 text-sm text-[var(--ink-3)]">
           {/* O termo é preservado no link de socorro: perder a busca aqui
               levava a pessoa para mais longe do que ela procurava. */}
@@ -792,7 +792,7 @@ function Vazio({
   if (filtros.situacao === "pendencia") {
     return (
       <Caixa>
-        <p className="font-medium">
+        <p className="titulo-pagina text-lg sm:text-xl">
           {filtros.falta
             ? `Nenhum custo ${FALTAS.find((x) => x.chave === filtros.falta)!.rotulo}.`
             : "Nenhum dado faltando por aqui."}
@@ -808,7 +808,7 @@ function Vazio({
   if (filtros.situacao === "lixeira") {
     return (
       <Caixa>
-        <p className="font-medium">A lixeira está vazia.</p>
+        <p className="titulo-pagina text-lg sm:text-xl">A lixeira está vazia.</p>
         <p className="mt-1.5 text-sm text-[var(--ink-3)]">
           O que for excluído aparece aqui por 30 dias antes de sumir de vez.
         </p>
@@ -819,7 +819,7 @@ function Vazio({
   if (temRecorte(filtros)) {
     return (
       <Caixa>
-        <p className="font-medium">Nenhum custo com esse recorte.</p>
+        <p className="titulo-pagina text-lg sm:text-xl">Nenhum custo com esse recorte.</p>
         <p className="mt-1.5 text-sm text-[var(--ink-3)]">
           <Link
             href={urlDaLista({ situacao: filtros.situacao })}
@@ -835,7 +835,7 @@ function Vazio({
 
   return (
     <Caixa>
-      <p className="font-medium">
+      <p className="titulo-pagina text-lg sm:text-xl">
         Nenhum custo{" "}
         {filtros.situacao === "ativos" ? "ativo" : `em “${rotuloSituacao.toLowerCase()}”`} por aqui.
       </p>
@@ -857,10 +857,26 @@ function Vazio({
   );
 }
 
+/**
+ * A moldura de "não há o que mostrar".
+ *
+ * Era um retângulo tracejado de 250px de altura com duas linhas de texto
+ * flutuando no meio, e quase meia tela de nada abaixo dele. O tracejado dizia
+ * "aqui falta algo"; o tamanho dizia "e vai faltar por muito tempo".
+ *
+ * Três mudanças, e nenhuma delas mexe no texto: a caixa ganha superfície (deixa
+ * de ser um buraco no fundo e passa a ser um cartão como os outros da
+ * plataforma), encolhe para a altura do que realmente carrega, e a primeira
+ * linha passa a falar na voz da marca — serifa itálica, como todo momento
+ * humano desta interface. Um fim de busca é exatamente um desses momentos.
+ *
+ * O contorno continua tracejado de propósito: é o que diferencia "esta caixa
+ * está vazia" de "esta caixa tem conteúdo", sem gastar cor nem palavra.
+ */
 function Caixa({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-10 rounded-fmp-md border border-dashed border-[var(--rule)] px-6 py-14 text-center">
-      {children}
+    <div className="mt-8 rounded-fmp-md border border-dashed border-[var(--rule-2)] bg-[var(--surface)] px-6 py-11 text-center">
+      <div className="mx-auto max-w-prose">{children}</div>
     </div>
   );
 }

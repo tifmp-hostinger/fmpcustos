@@ -135,6 +135,22 @@
    de uma vez, e é por eles que o modo escuro vira.
    ============================================================ */
 :root {
+  /*
+   * `color-scheme` é o que o NAVEGADOR lê para pintar o que não é nosso: a
+   * lista que abre num `<select>`, a caixa de seleção, a barra de rolagem, o
+   * calendário de um campo de data.
+   *
+   * Sem esta linha o tema escuro ficava pela metade — o cartão e o texto
+   * viravam, e a caixa de seleção da tabela continuava um quadrado branco, com
+   * a lista do "Agrupar" abrindo em branco sobre a tela preta. Não é detalhe de
+   * acabamento: é o único pedaço da interface que o CSS não alcança.
+   *
+   * `light dark` significa "siga o sistema", que é o padrão da plataforma. O
+   * seletor de tema, quando entrar, sobrescreve isto para `light` ou `dark` no
+   * próprio elemento — por isso aqui não se escolhe nenhum dos dois.
+   */
+  color-scheme: light dark;
+
   --ground: var(--fmp-cream);
   --surface: var(--fmp-white);
   --surface-2: var(--fmp-paper);
@@ -288,7 +304,14 @@
   }
 }
 
+/* Escolha explícita no seletor: o navegador para de consultar o sistema e passa
+   a pintar os controles nativos no tema que a pessoa pediu. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --ground: #0d0b0c;
   --surface: var(--fmp-dark-2);
   --surface-2: var(--fmp-dark-3);

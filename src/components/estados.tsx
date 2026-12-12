@@ -38,10 +38,19 @@ import { IconeAlerta, IconeBusca, IconeChave } from "@/components/icones";
  * `aria-hidden` porque o esqueleto não é informação: quem usa leitor de tela
  * recebe o aviso de carregamento do contêiner, não doze retângulos.
  */
-export function Esqueleto({ className = "" }: { className?: string }) {
+export function Esqueleto({
+  className = "",
+  style,
+}: {
+  className?: string;
+  /** Para largura calculada — um esqueleto de larguras variadas parece texto;
+      um de larguras iguais parece um padrão de carregamento. */
+  style?: React.CSSProperties;
+}) {
   return (
     <span
       aria-hidden
+      style={style}
       className={`block rounded-fmp-sm bg-[var(--rule)] motion-safe:animate-[pulsar_2s_ease-in-out_infinite] ${className}`}
     />
   );

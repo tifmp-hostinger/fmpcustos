@@ -249,4 +249,22 @@ seguinte.)*
 | D2 | Textos da interface ficam como estão | ~80 trechos, 19 rótulos de botão e 30 expressões regulares estão presos pelos testes. Reescrever texto quebraria a suíte, e o prompt proíbe mexer no que teste procura. | Aguardando ok |
 | D3 | `scripts/testar-contraste.ts` terá os pares de cor atualizados | O teste fixa hexadecimais. Quando os tokens mudarem de valor, ele precisa acompanhar, senão passa a conferir cor que não existe mais. É fixture de desenho, não regra de negócio. | Aguardando ok |
 | D4 | `e2e-alertas` continua falhando | Já falhava na partida, por fragilidade de data no próprio teste. O prompt manda não consertar o que já falhava. | Registrado |
+| D5 | **Esqueleto de carregamento existe no kit, mas não está montado em nenhuma rota** | Pus um `loading.tsx` em `/custos` e ele quebrou 4 verificações do `e2e-navegacao`: a rota passou a ser transmitida em fluxo e o teste contava as linhas antes de o React trocar o esqueleto pelo conteúdo. Removi. O motivo de fundo é que a espera não existe — a lista responde em 106–150 ms, e a própria regra 10 deste documento diz que espera só aparece se existir. `Esqueleto` e `EsqueletoDeLista` ficam prontos no kit para a primeira tela que realmente demore. | Removido, com medição |
+| D6 | O seletor "Agrupar" foi **consertado**, não redesenhado | Não é mudança de desenho: o controle não funcionava quando se chegava à lista pelo menu, que é o caminho mais usado. Era uma `<script>` dentro de componente cliente, que o React não executa ao renderizar no navegador. Virou `useEffect`. Comportamento idêntico ao que a tela sempre prometeu. | Feito |
+| D7 | `color-scheme` passou a ser declarado | No escuro, caixa de seleção e lista do `<select>` continuavam brancas: são pintadas pelo navegador, não pelo CSS. Uma linha em `:root`. Sem isso o tema escuro fica pela metade. | Feito |
+
+---
+
+## 10 · Estado do trabalho
+
+| Fase | O que entrou | Situação |
+| --- | --- | --- |
+| 0 · Linha de base | medições, inventário, prints de 20 telas | fechada |
+| 1 · Entender | este documento, seções 1 a 3 | fechada |
+| 2 · Fundação | `tokens.css`, cores de estado, `estados.tsx`, `tema.tsx` | fechada |
+| 3 · Tela mais usada (`/custos`) | controle consertado, estado vazio, alvos de toque, `color-scheme` | **aguardando sua conferência** |
+| 4 · Demais telas, em lotes | — | não começou |
+
+O seletor de tema (`src/components/tema.tsx`) está escrito e **não montado**: entra
+quando todas as telas estiverem conferidas no escuro, no fim da fase 4.
 

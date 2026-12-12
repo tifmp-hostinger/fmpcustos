@@ -668,9 +668,17 @@ function Linha({
           muda conforme o perfil (a caixa de seleção e a coluna Setor só existem
           para quem pode). Contar posições aqui quebraria a cada ajuste. */}
       <td data-celula="descricao" className="px-4 py-3">
+        {/*
+         * `min-h-6` pelo mesmo motivo do cabeçalho de ordenação: a âncora
+         * encolhia para a altura do texto (18px) e ficava abaixo dos 24px que a
+         * WCAG 2.2 AA pede em 2.5.8. É o alvo mais tocado da tela inteira — é
+         * por ele que se abre um custo — e o mais fácil de errar com o polegar.
+         *
+         * `-my-0.5` devolve o espaço: o alvo cresce, a linha não.
+         */}
         <Link
           href={`/custos/${item.id}`}
-          className="font-medium no-underline hover:text-[var(--accent-texto)]"
+          className="-my-0.5 inline-flex min-h-6 items-center font-medium no-underline hover:text-[var(--accent-texto)]"
         >
           {item.descricao}
         </Link>
@@ -736,7 +744,7 @@ function Linha({
             <Link
               href={`/custos/${item.id}`}
               data-falta="cambio"
-              className="text-meta font-medium text-[var(--accent-texto)] no-underline hover:underline"
+              className="-my-0.5 inline-flex min-h-6 items-center text-meta font-medium text-[var(--accent-texto)] no-underline hover:underline"
             >
               sem cotação
             </Link>
@@ -758,7 +766,7 @@ function Linha({
           <Link
             href={`/custos/${item.id}`}
             data-falta="cambio"
-            className="text-meta font-medium text-[var(--accent-texto)] no-underline hover:underline"
+            className="-my-0.5 inline-flex min-h-6 items-center text-meta font-medium text-[var(--accent-texto)] no-underline hover:underline"
           >
             sem cotação
           </Link>
@@ -1168,7 +1176,17 @@ function Cabecalho({
       <Link
         href={urlDaLista({ ...filtros, ordem: campo, dir: proxima, destaque: "" })}
         scroll={false}
-        className={`inline-flex items-center gap-1 no-underline transition-colors hover:text-[var(--ink)] ${
+        /*
+         * `min-h-6` (24px) é o mínimo que a WCAG 2.2 AA pede em 2.5.8 para alvo
+         * de apontamento. O rótulo tem 11px e a âncora encolhia para a altura do
+         * texto: 16px de alvo, abaixo do mínimo, e difícil de acertar com o
+         * polegar numa linha de cabeçalho com sete rótulos lado a lado.
+         *
+         * A altura entra no LINK, e não na célula: é o link que recebe o toque.
+         * `-my-1` devolve o espaço ao redor para que a linha de cabeçalho não
+         * engorde — o alvo cresce, a tabela não.
+         */
+        className={`-my-1 inline-flex min-h-6 items-center gap-1 no-underline transition-colors hover:text-[var(--ink)] ${
           ativo ? "text-[var(--ink)]" : ""
         }`}
       >
